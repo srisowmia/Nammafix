@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - NammaFix{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<h1>Public Transparency Dashboard</h1>
+
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:16px; margin-bottom:24px;">
+  <div class="card"><div style="font-size:32px; font-weight:bold; color:#21295c;">{{ total }}</div>Total issues</div>
+  <div class="card"><div style="font-size:32px; font-weight:bold; color:#065a82;">{{ open_count }}</div>Open</div>
+  <div class="card"><div style="font-size:32px; font-weight:bold; color:#2e7d32;">{{ resolved_count }}</div>Resolved</div>
+  <div class="card"><div style="font-size:32px; font-weight:bold; color:#c62828;">{{ escalated }}</div>Escalated (SLA breached)</div>
+  <div class="card"><div style="font-size:32px; font-weight:bold; color:#21295c;">{% if avg_days is not none %}{{ avg_days }} days{% else %}-{% endif %}</div>Average resolution time</div>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <h2 style="margin-top:0; color:#21295c;">Open issues by category</h2>
+  {% for cat, count in by_category.items() %}
+  <div style="display:flex; align-items:center; margin:8px 0;">
+    <div style="width:130px;">{{ cat }}</div>
+    <div style="background:#065a82; height:20px; border-radius:4px; width:{{ (count / max_count * 100) if max_count else 0 }}%; min-width:{{ 4 if count else 0 }}px;"></div>
+    <div style="margin-left:10px;">{{ count }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0; color:#21295c;">Map of open issues</h2>
+  <div id="map" style="height:420px; border-radius:8px; border:1px solid #b9c9d6;"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  var pins = {{ pins|tojson }};
+  var map = L.map('map').setView([13.0827, 80.2707], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+  var group = [];
+  pins.forEach(function (p) {
+    var m = L.marker([p.lat, p.lng]).addTo(map);
+    m.bindPopup('<b>' + p.category + '</b><br>' + p.status + '<br>Reports: ' + p.reports);
+    group.push([p.lat, p.lng]);
+  });
+  if (group.length) { map.fitBounds(group, {maxZoom: 16, padding: [30, 30]}); }
+</script>
+{% endblock %}

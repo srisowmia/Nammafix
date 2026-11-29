@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}All Issues - NammaFix{% endblock %}
+{% block content %}
+<h1>All Reported Issues</h1>
+{% if issues %}
+<table>
+  <tr>
+    <th>Priority</th>
+    <th>Category</th>
+    <th>Location</th>
+    <th>Description</th>
+    <th>Reports</th>
+    <th>Confirmations</th>
+    <th>Status</th>
+    <th>Reported On</th>
+    <th>Map</th>
+  </tr>
+  {% for issue in issues %}
+  <tr>
+    <td><strong>{{ issue.priority_score }}</strong></td>
+    <td>{{ issue.category }}</td>
+    <td>{{ issue.location }}</td>
+    <td>{{ issue.description }}</td>
+    <td>{{ issue.duplicate_count }}</td>
+    <td>
+      {{ issue.upvote_count }}
+      {% if current_user %}
+        {% if issue.id in voted_ids %}
+          <div><span class="badge resolved">Confirmed</span></div>
+        {% else %}
+          <form method="POST" action="{{ url_for('upvote', issue_id=issue.id) }}">
+            <button class="btn" style="padding:6px 12px; font-size:13px; margin-top:6px;" type="submit">I see this too</button>
+          </form>
+        {% endif %}
+      {% else %}
+        <div><a href="{{ url_for('login') }}" style="font-size:13px;">Login to confirm</a></div>
+      {% endif %}
+    </td>
+    <td>
+      <span class="badge {{ issue.status|lower|replace(' ', '-') }}">{{ issue.status }}</span>
+      {% if issue.id in escalated_ids %}<div><span class="badge escalated">Escalated</span></div>{% endif %}
+    </td>    <td>{{ issue.created_at.strftime('%d %b %Y') }}</td>
+    <td><a href="https://www.openstreetmap.org/?mlat={{ issue.latitude }}&mlon={{ issue.longitude }}#map=18/{{ issue.latitude }}/{{ issue.longitude }}" target="_blank">View</a></td>  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<div class="card empty">No issues reported yet. <a href="{{ url_for('report') }}">Report the first one.</a></div>
+{% endif %}
+{% endblock %}

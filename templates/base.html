@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}NammaFix{% endblock %}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Calibri, Arial, sans-serif; background: #f4f8fb; color: #1a1a1a; }
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+    header { background: #21295c; padding: 14px 0; }
+    header .wrap { display: flex; justify-content: space-between; align-items: center; }
+    .brand { color: #fff; font-size: 24px; font-weight: bold; text-decoration: none; }
+    nav a { color: #cadcfc; margin-left: 20px; text-decoration: none; font-size: 16px; }
+    nav a:hover { color: #fff; }
+    main { padding: 30px 0; }
+    h1 { color: #21295c; margin-top: 0; }
+    .card { background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    label { display: block; margin: 16px 0 6px; font-weight: bold; color: #21295c; }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #b9c9d6; border-radius: 6px; font-size: 15px; font-family: inherit; }
+    textarea { min-height: 110px; }
+    .btn { display: inline-block; background: #065a82; color: #fff; border: none; padding: 12px 24px; border-radius: 6px; font-size: 16px; text-decoration: none; cursor: pointer; margin-top: 20px; }
+    .btn:hover { background: #1c7293; }
+    .btn.secondary { background: #fff; color: #065a82; border: 2px solid #065a82; margin-left: 10px; }
+    .flash { padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; }
+    .flash.success { background: #d6e9c6; }
+    .flash.info { background: #d9edf7; }
+    .flash.error { background: #f8cecc; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    th { background: #21295c; color: #fff; text-align: left; padding: 12px; font-size: 14px; }
+    td { padding: 12px; border-bottom: 1px solid #e3ebf1; font-size: 14px; vertical-align: top; }
+    .badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; background: #e3ebf1; }
+    .badge.reported { background: #d9edf7; }
+    .badge.assigned { background: #fff2cc; }
+    .badge.in-progress { background: #ffe0b2; }
+    .badge.resolved { background: #d6e9c6; }
+    .badge.escalated { background: #f8cecc; }
+    .empty { text-align: center; padding: 40px; color: #555; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="{{ url_for('home') }}">NammaFix</a>
+        <nav>
+        <a href="{{ url_for('report') }}">Report an Issue</a>
+        <a href="{{ url_for('issues') }}">All Issues</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        {% if current_user and current_user.is_admin %}
+          <a href="{{ url_for('admin') }}">Admin</a>
+        {% endif %}
+        {% if current_user %}
+          <span style="color:#cadcfc; margin-left:20px;">Hello, {{ current_user.name }}</span>
+          <a href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">Login</a>
+          <a href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

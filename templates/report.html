@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Report an Issue - NammaFix{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<div class="card">
+  <h1>Report an Issue</h1>
+  <form method="POST" action="{{ url_for('report') }}">
+    <label for="category">Category</label>
+    <select name="category" id="category" required>
+      <option value="">-- Select a category --</option>
+      {% for c in categories %}
+        <option value="{{ c }}">{{ c }}</option>
+      {% endfor %}
+    </select>
+
+    <label>Choose the location on the map</label>
+    <p style="margin:0 0 8px; color:#555;">
+      Zoom in and click on the exact spot, or
+      <button type="button" id="locate-btn" class="btn secondary" style="margin:0 0 0 6px; padding:6px 12px; font-size:13px;">Use my current location</button>
+    </p>
+    <div id="map" style="height:380px; border-radius:8px; border:1px solid #b9c9d6;"></div>
+
+    <input type="hidden" name="latitude" id="latitude">
+    <input type="hidden" name="longitude" id="longitude">
+
+    <label for="location">Place name (filled automatically, you can edit it)</label>
+    <input type="text" name="location" id="location" placeholder="Click on the map first" required>
+
+    <label for="description">Description</label>
+    <textarea name="description" id="description" placeholder="Describe the problem" required></textarea>
+
+    <button class="btn" type="submit">Submit Report</button>
+  </form>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  var map = L.map('map').setView([13.0827, 80.2707], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  var marker = null;
+
+  function setPoint(lat, lng) {
+    if (marker) {
+      marker.setLatLng([lat, lng]);
+    } else {
+      marker = L.marker([lat, lng]).addTo(map);
+    }
+    document.getElementById('latitude').value = lat.toFixed(6);
+    document.getElementById('longitude').value = lng.toFixed(6);
+    document.getElementById('location').value = lat.toFixed(5) + ', ' + lng.toFixed(5);
+
+    // Ask OpenStreetMap for a readable place name (optional, falls back to coordinates)
+    fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + lat + '&lon=' + lng)
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.display_name) {
+          document.getElementById('location').value = data.display_name;
+        }
+      })
+      .catch(function () {});
+  }
+
+  map.on('click', function (e) {
+    setPoint(e.latlng.lat, e.latlng.lng);
+  });
+
+  document.getElementById('locate-btn').addEventListener('click', function () {
+    if (!navigator.geolocation) {
+      alert('Your browser does not support location.');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      map.setView([pos.coords.latitude, pos.coords.longitude], 17);
+      setPoint(pos.coords.latitude, pos.coords.longitude);
+    }, function () {
+      alert('Could not get your location. Please click on the map instead.');
+    });
+  });
+
+  document.querySelector('form').addEventListener('submit', function (e) {
+    if (!document.getElementById('latitude').value) {
+      e.preventDefault();
+      alert('Please click on the map to choose the location.');
+    }
+  });
+</script>
+{% endblock %}

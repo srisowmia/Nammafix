@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Admin - NammaFix{% endblock %}
+{% block content %}
+<h1>Admin: Manage Issues</h1>
+<form method="POST" action="{{ url_for('sla_check') }}">
+  <button class="btn" style="margin:0 0 16px 0;" type="submit">Run SLA check now</button>
+</form>
+{% if issues %}
+<table>
+  <tr>
+    <th>ID</th>
+    <th>Priority</th>
+    <th>Category</th>
+    <th>Location</th>
+    <th>Reports</th>
+    <th>Current Status</th>
+    <th>Change Status</th>
+  </tr>
+  {% for issue in issues %}
+  <tr>
+    <td>{{ issue.id }}</td>
+    <td><strong>{{ issue.priority_score }}</strong></td>
+    <td>{{ issue.category }}</td>
+    <td>{{ issue.location }}</td>
+    <td>{{ issue.duplicate_count }}</td>
+    <td>
+      <span class="badge {{ issue.status|lower|replace(' ', '-') }}">{{ issue.status }}</span>
+      {% if issue.id in escalated_ids %}<div><span class="badge escalated">Escalated</span></div>{% endif %}
+    </td>
+    <td>
+      <form method="POST" action="{{ url_for('update_status', issue_id=issue.id) }}">
+        <select name="status" style="width:auto; padding:6px;">
+          {% for s in statuses %}
+            <option value="{{ s }}" {% if s == issue.status %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn" style="padding:6px 12px; font-size:13px; margin-top:0;" type="submit">Update</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<div class="card empty">No issues to manage yet.</div>
+{% endif %}
+{% endblock %}

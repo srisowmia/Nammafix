@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>See a problem in your area? Report it.</h1>
+  <p>NammaFix helps citizens report potholes, broken streetlights, garbage and water leakage, and track what happens next. Repeated reports of the same problem are grouped together, so the most urgent issues rise to the top.</p>
+  <a class="btn" href="{{ url_for('report') }}">Report an Issue</a>
+  <a class="btn secondary" href="{{ url_for('issues') }}">View All Issues</a>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Register - NammaFix{% endblock %}
+{% block content %}
+<div class="card" style="max-width:460px; margin:0 auto;">
+  <h1>Create an Account</h1>
+  <form method="POST" action="{{ url_for('register') }}">
+    <label for="name">Full name</label>
+    <input type="text" name="name" id="name" required>
+
+    <label for="email">Email</label>
+    <input type="email" name="email" id="email" required>
+
+    <label for="password">Password (at least 6 characters)</label>
+    <input type="password" name="password" id="password" minlength="6" required>
+
+    <button class="btn" type="submit">Register</button>
+  </form>
+  <p>Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</div>
+{% endblock %}
