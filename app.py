@@ -1,6 +1,7 @@
 from flask import Flask, request, jsonify, render_template, redirect, url_for, flash, session
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
+from prometheus_client import Counter, Gauge, generate_latest, CONTENT_TYPE_LATEST
 from datetime import datetime, timezone
 from functools import wraps
 import math
@@ -139,6 +140,9 @@ def calculate_priority(issue):
     score = (issue.duplicate_count * 10) + (weight * 5) + (days_open * 2) + (issue.upvote_count * 3)
     if Escalation.query.filter_by(issue_id=issue.id).first():
         score += ESCALATION_BOOST
+        REPORTS_TOTAL = Counter('nammafix_reports_total', 'Report submissions received')
+        OPEN_ISSUES = Gauge('nammafix_open_issues', 'Issues not yet resolved')
+        ESCALATED_ISSUES = Gauge('nammafix_escalated_issues', 'Issues escalated for SLA breach')
     return score
 
 def add_or_merge_issue(category, description, location, latitude, longitude, user_id):
@@ -297,6 +301,7 @@ def report():
 
         issue, outcome = add_or_merge_issue(category, description, location,
                                             latitude, longitude, session['user_id'])
+        REPORTS_TOTAL.inc()
         if outcome == 'already':
             flash(f'You have already reported this issue (#{issue.id}). '
                   f'You can click "I see this too" on it, but your report is not counted twice.', 'info')
@@ -399,6 +404,12 @@ def update_status(issue_id):
     flash(f'Issue #{issue.id} is now "{new_status}".', 'success')
     return redirect(url_for('admin'))
 # ---------- JSON API and health check ----------
+
+@app.route('/metrics')
+def metrics():
+    OPEN_ISSUES.set(Issue.query.filter(Issue.status != 'Resolved').count())
+    ESCALATED_ISSUES.set(Escalation.query.count())
+    return generate_latest(), 200, {'Content-Type': CONTENT_TYPE_LATEST}
 
 @app.route('/health')
 def health():

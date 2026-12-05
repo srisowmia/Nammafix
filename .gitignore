@@ -3,3 +3,5 @@ instance/
 *.pem
 __pycache__/
 .env
+*.key
+sre-project-key*
