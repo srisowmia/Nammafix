@@ -23,6 +23,9 @@ STATUSES = ["Reported", "Assigned", "In Progress", "Resolved"]
 # Days an issue may stay unresolved before it is escalated
 SLA_DAYS = {"Water Leakage": 2, "Garbage": 3, "Streetlight": 5, "Pothole": 7, "Other": 7}
 ESCALATION_BOOST = 50
+REPORTS_TOTAL = Counter('nammafix_reports_total', 'Report submissions received')
+OPEN_ISSUES = Gauge('nammafix_open_issues', 'Issues not yet resolved')
+ESCALATED_ISSUES = Gauge('nammafix_escalated_issues', 'Issues escalated for SLA breach')
 
 # Two reports of the same category within this distance (in metres) are treated as one issue
 DUPLICATE_RADIUS_M = {"Pothole": 30, "Streetlight": 25, "Garbage": 50, "Water Leakage": 40, "Other": 30}
@@ -140,9 +143,6 @@ def calculate_priority(issue):
     score = (issue.duplicate_count * 10) + (weight * 5) + (days_open * 2) + (issue.upvote_count * 3)
     if Escalation.query.filter_by(issue_id=issue.id).first():
         score += ESCALATION_BOOST
-        REPORTS_TOTAL = Counter('nammafix_reports_total', 'Report submissions received')
-        OPEN_ISSUES = Gauge('nammafix_open_issues', 'Issues not yet resolved')
-        ESCALATED_ISSUES = Gauge('nammafix_escalated_issues', 'Issues escalated for SLA breach')
     return score
 
 def add_or_merge_issue(category, description, location, latitude, longitude, user_id):
